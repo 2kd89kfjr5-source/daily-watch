@@ -1,0 +1,16 @@
+{
+  "name": "시계 착용 기록",
+  "short_name": "시계 기록",
+  "description": "어떤 시계를 언제 찼는지 기록하고 로테이션을 한눈에 보는 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#4b0f1c",
+  "theme_color": "#4b0f1c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
