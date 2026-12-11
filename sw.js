@@ -6,7 +6,7 @@
 // - 아래 VERSION 숫자는 선택 사항입니다. 올려 두면 앱 화면에 "새 버전이 있어요" 안내가 뜨고,
 //   누르면 저장본 전체를 새로 받습니다. 안 올려도 앱은 정상 동작합니다.
 // - 이 파일은 브라우저 캐시(Cache Storage)만 다룹니다. 착용 기록(localStorage)은 건드리지 않습니다.
-const VERSION = 4;
+const VERSION = 5;
 const CACHE = 'watch-log-v' + VERSION;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 const NET_TIMEOUT = 4000; // 느린 인터넷에서 오래 기다리지 않고 저장본을 보여 줌
