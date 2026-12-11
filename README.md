@@ -54,7 +54,7 @@
 - 빌드 과정 없는 정적 파일입니다: `index.html`(앱 전체), `sw.js`(오프라인용 서비스 워커), `manifest.webmanifest`, 아이콘 PNG.
 - 로컬에서 확인하려면 이 폴더에서 `python3 -m http.server` 를 실행하고 http://localhost:8000 을 엽니다.
 - `main` 브랜치에 푸시하면 GitHub Actions(`.github/workflows/pages.yml`)가 GitHub Pages로 자동 배포합니다.
-- 앱 파일을 고친 뒤에는 `sw.js` 맨 위의 `CACHE` 버전(`watch-log-v1` → `v2` …)을 올려 주세요. 그래야 이미 설치된 기기에서도 새 아이콘·파일을 받습니다.
+- 배포할 때 워크플로가 `sw.js`의 `__BUILD__` 자리표시자를 커밋 해시로 바꿔 캐시 버전을 자동으로 올립니다. 그래서 이미 설치된 기기에서도 새 파일을 받습니다.
 
 ### GitHub Pages 처음 설정
 

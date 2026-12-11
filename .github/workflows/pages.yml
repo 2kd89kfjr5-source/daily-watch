@@ -28,6 +28,9 @@ jobs:
           mkdir _site
           cp index.html sw.js manifest.webmanifest icon-*.png _site/
 
+      - name: 서비스 워커 캐시 버전 넣기
+        run: sed -i "s/__BUILD__/${GITHUB_SHA::7}/" _site/sw.js
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
