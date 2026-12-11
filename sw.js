@@ -1,6 +1,6 @@
 // 시계 착용 기록 — 오프라인 지원
 // 페이지를 고친 뒤 다시 올릴 때는 아래 버전 숫자를 하나 올려 주세요.
-const CACHE = 'watch-log-v1';
+const CACHE = 'watch-log-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
