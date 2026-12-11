@@ -29,10 +29,14 @@ h2{font-size:22px;line-height:1.2;margin:0 0 4px;font-weight:700}.sub{color:var(
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.upd{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);transform:translateX(-50%);z-index:50;display:none;gap:10px;align-items:center;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 6px 6px 18px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.upd.on{display:flex}.upd button{min-height:40px;border-radius:999px;border:0;padding:0 14px;font-size:14px}
+#updGo{background:var(--bg);color:var(--ink);font-weight:700}#updX{background:none;color:inherit;opacity:.7;padding:0 10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="upd" id="upd" role="status" aria-live="polite"><span>새 버전이 있어요</span><button type="button" id="updGo">새로고침</button><button type="button" id="updX" aria-label="닫기">✕</button></div>
 
 <style>
 .hero{background:var(--hero);color:var(--hi);padding-top:calc(env(safe-area-inset-top) + clamp(20px,4vw,56px))}
@@ -363,7 +367,17 @@ $('#bkPick').addEventListener('change',async e=>{
 });
 render();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)addEventListener('load',async()=>{
+ const sw=navigator.serviceWorker,hadCtl=!!sw.controller;let reg,reloading=false;
+ try{reg=await sw.register('sw.js',{updateViaCache:'none'})}catch(_){return}
+ const offer=w=>{if(!w||!sw.controller)return;const b=$('#upd');b.classList.add('on');
+  $('#updGo').onclick=()=>{$('#updGo').disabled=true;w.postMessage('skip-waiting')};
+  $('#updX').onclick=()=>b.classList.remove('on')};
+ if(reg.waiting)offer(reg.waiting);
+ reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')offer(w)})});
+ sw.addEventListener('controllerchange',()=>{if(hadCtl&&!reloading){reloading=true;location.reload()}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
+});
 let openDay=today();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const t=today();if(t!==openDay){if(sel===openDay)sel=t;openDay=t}render()});
 }
