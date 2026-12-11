@@ -18,7 +18,7 @@
    IDEA: 회전(로테이션) 다이얼 — 컬렉션의 착용 비중이 베젤 링이 된다
    PICTURE: 버건디 다이얼 위 세그먼트 베젤 + 오늘의 시계 트레이
    COLOUR/TYPE: 옥스블러드 다이얼 필드, 아이보리, 스틸 / Jost 숫자 + Noto Sans KR
-   LAYOUT: 다이얼·트레이 → 순위 → 12주 캘린더 → 컬렉션 관리 */
+   LAYOUT: 다이얼·트레이 → 순위 → 12주 캘린더 → 월별 추이 → 오래 안 찬 시계 → 컬렉션 관리 */
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#121113);--ink:light-dark(#17161a,#ece8e4);--mute:light-dark(#6b6670,#a39da6);--line:light-dark(#e6e1dc,#2b282d);--card:light-dark(#ffffff,#1a181b);--hero:light-dark(#4b0f1c,#360a14);--hi:#f6efe9;--steel:#c9ced4;--acc:light-dark(#8a1c2b,#e07a88)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -128,6 +128,40 @@ html{background:var(--bg)}body{padding-bottom:env(safe-area-inset-bottom);-webki
  <h2>최근 12주</h2><p class="sub" id="calSub">칸을 누르면 그날 기록을 고칠 수 있어요.</p>
  <div class="calx"><div class="cal" id="cal"></div></div>
  <p class="calnote">두 개를 찬 날은 대각선으로 나눠 보여요. 회색은 기록이 없는 날이에요.</p>
+</div></section>
+
+<style>
+.trx{overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.tr{border-collapse:separate;border-spacing:4px;font-size:13px;margin:0 -4px}
+.tr th,.tr td{padding:0;text-align:center;font-weight:400}
+.tr thead th{color:var(--mute);font-size:12px;height:22px;white-space:nowrap}
+.tr thead th{vertical-align:bottom}.tr thead .yr{display:block;font-size:10px;line-height:1.1;color:var(--ink);font-weight:500}
+.tr .w{position:sticky;left:0;z-index:1;background:var(--bg);text-align:start;padding-right:8px;max-width:128px;min-width:96px;box-shadow:4px 0 0 var(--bg)}
+.tr .w span{display:flex;gap:8px;align-items:center}.tr .w b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr .c{width:34px;min-width:34px;height:30px;border-radius:7px;background:var(--line);color:var(--ink)}
+.tr .c.z{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:transparent}
+.tr .c.hi{color:#fff}.tr .c.cur{outline:1px dashed var(--mute);outline-offset:1px}
+.tr .s{color:var(--mute);padding-left:6px;white-space:nowrap;text-align:end}.tr .s b{color:var(--ink);font-weight:500}
+.tr tfoot td{color:var(--mute);font-size:12px;height:22px}.tr tfoot .w{color:var(--mute)}
+.trkey{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin-top:10px;flex-wrap:wrap}.trkey i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.idle{display:grid;gap:0;border-top:1px solid var(--line)}
+.ir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ir .nm{display:flex;gap:10px;align-items:center}.ir .nm .sw{width:16px;height:16px}
+.ir b{font-weight:500;display:block;line-height:1.3}.ir .nm i{font-style:normal;color:var(--mute);font-size:13px}
+.ir .d{text-align:end;white-space:nowrap}.ir .d b{font-size:20px;line-height:1.1}.ir .d small{color:var(--mute);font-size:13px;display:block}
+.ir.long .d b{color:var(--acc)}
+.ir .bar{grid-column:1/-1;height:6px}.ir .bar>span{background:var(--acc);opacity:.55;box-shadow:none}
+.idlenote{font-size:14px;color:var(--mute);margin:0}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>월별 착용 추이</h2><p class="sub" id="trSub"></p>
+ <div class="trx" id="trx"><table class="tr num" id="tr"></table></div>
+ <div class="trkey" aria-hidden="true">적음 <i style="background:color-mix(in srgb,var(--acc) 18%,var(--line))"></i><i style="background:color-mix(in srgb,var(--acc) 50%,var(--line))"></i><i style="background:var(--acc)"></i> 많음 · 숫자는 그 달에 찬 날 수</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>오래 안 찬 시계</h2><p class="sub" id="idSub"></p>
+ <div class="idle" id="idle"></div>
 </div></section>
 
 <style>
@@ -284,11 +318,48 @@ function renderCal(){
   h+=`<button class="cell${k===sel?' sel':''}${k===t?' td':''}" data-k="${k}" style="${bg}" title="${esc(lbl)}" aria-label="${esc(lbl)}"></button>`}
  $('#cal').innerHTML=h;$('#calSub').textContent=`${fmtD(start)} – ${fmtD(add(mon,6))} · 칸을 누르면 그날 기록을 고칠 수 있어요.`;
 }
+let trScrolled=false;
+function renderTrend(){
+ const t=today(),ty=+t.slice(0,4),tm=+t.slice(5,7),ms=[];
+ for(let i=11;i>=0;i--){const d=new Date(ty,tm-1-i,1);ms.push(d.getFullYear()+'-'+pad(d.getMonth()+1))}
+ const idx={};ms.forEach((m,i)=>idx[m]=i);
+ const cnt={},days=ms.map(()=>0);
+ for(const[k,a]of Object.entries(S.logs)){if(k>t)continue;const i=idx[k.slice(0,7)];if(i===undefined)continue;days[i]++;for(const id of a)(cnt[id]||(cnt[id]=ms.map(()=>0)))[i]++}
+ const sum=id=>(cnt[id]||[]).reduce((a,b)=>a+b,0);
+ const rows=S.watches.map((w,o)=>({w,o,v:cnt[w.id]||ms.map(()=>0),n:sum(w.id)})).sort((a,b)=>b.n-a.n||a.o-b.o);
+ const mx=Math.max(1,...rows.flatMap(r=>r.v));
+ $('#trSub').textContent=`${ms[0].slice(0,4)}년 ${+ms[0].slice(5)}월부터 이번 달까지 · 시계마다 한 달에 며칠 찼는지 보여요`;
+ if(!S.watches.length){$('#tr').innerHTML='<tbody><tr><td class="s" style="text-align:start">시계를 추가하면 추이가 보여요.</td></tr></tbody>';return}
+ let h=`<thead><tr><th class="w" scope="col">시계</th>${ms.map((m,i)=>`<th scope="col">${i===0||m.endsWith('-01')?`<small class="yr">${m.slice(2,4)}년</small>`:''}${+m.slice(5)}월</th>`).join('')}<th class="s" scope="col">12개월</th></tr></thead><tbody>`;
+ for(const r of rows){
+  h+=`<tr><th class="w" scope="row"><span><i class="sw" style="background:${okColor(r.w.color)}"></i><b>${esc(r.w.name)}</b></span></th>`;
+  r.v.forEach((v,i)=>{const p=Math.round(18+82*v/mx),lbl=`${r.w.name} · ${ms[i].slice(0,4)}년 ${+ms[i].slice(5)}월: ${v}일`;
+   h+=`<td class="c${v?'':' z'}${v&&p>55?' hi':''}${i===11?' cur':''}" ${v?`style="background:color-mix(in srgb,var(--acc) ${p}%,var(--line))"`:''} title="${esc(lbl)}" aria-label="${esc(lbl)}">${v||''}</td>`});
+  h+=`<td class="s"><b>${r.n}</b>일</td></tr>`}
+ h+=`</tbody><tfoot><tr><td class="w">착용한 날</td>${days.map(d=>`<td>${d||'·'}</td>`).join('')}<td class="s">${days.reduce((a,b)=>a+b,0)}일</td></tr></tfoot>`;
+ $('#tr').innerHTML=h;
+ if(!trScrolled){const x=$('#trx');x.scrollLeft=x.scrollWidth;trScrolled=x.scrollWidth>0}
+}
+function renderIdle(st){
+ const t=today(),LIM=14,first={};
+ for(const k of Object.keys(S.logs).sort())if(k<=t)for(const id of S.logs[k])if(!first[id])first[id]=k;
+ const rs=st.rows.map(r=>({...r,d:r.last?diff(t,r.last):null,gap:r.last&&r.all>1?Math.round(diff(r.last,first[r.w.id])/(r.all-1)):null}))
+  .filter(r=>r.d===null||r.d>=LIM).sort((a,b)=>(b.d??1e9)-(a.d??1e9));
+ $('#idSub').textContent=`${LIM}일 넘게 손목에 안 올라간 시계를 오래된 순으로 모았어요.`;
+ if(!S.watches.length){$('#idle').innerHTML='<p class="idlenote" style="padding-top:12px">시계를 추가하면 여기에 나타나요.</p>';return}
+ if(!rs.length){$('#idle').innerHTML=`<p class="idlenote" style="padding-top:12px">모든 시계를 최근 ${LIM}일 안에 찼어요. 고르게 돌리고 있네요.</p>`;return}
+ const mx=Math.max(LIM,...rs.map(r=>r.d||0));
+ $('#idle').innerHTML=rs.map(r=>{
+  const note=r.d===null?'아직 착용 기록이 없어요':`마지막 ${fmtD(r.last)}${r.gap?` · 평소 ${r.gap}일 간격`:''}${r.gap&&r.d>=r.gap*3?' · 평소보다 한참 쉬는 중':''}`;
+  return `<div class="ir${r.d===null||r.d>=30?' long':''}"><div class="nm"><i class="sw" style="background:${okColor(r.w.color)}"></i><span><b>${esc(r.w.name)}</b><i>${esc(note)}</i></span></div>
+  <div class="d num">${r.d===null?'<b>—</b><small>기록 없음</small>':`<b>${r.d}일</b><small>째 쉬는 중</small>`}</div>
+  ${r.d===null?'':`<div class="bar"><span style="width:${r.d/mx*100}%"></span></div>`}</div>`}).join('');
+}
 function renderList(){
  $('#list').innerHTML=S.watches.map(w=>`<div class="it"><span class="mini" style="background:${okColor(w.color)}"></span><span class="tx"><b>${esc(w.name)}</b><i>${esc(w.note)}${w.price?(w.note?' · ':'')+w.price.toLocaleString('ko-KR')+'만원':''}</i></span><button data-e="${esc(w.id)}">편집</button><button class="del" data-d="${esc(w.id)}">삭제</button></div>`).join('')||'<p class="sub">아직 시계가 없어요.</p>';
  $('#fc').innerHTML=DIALS.map(([c,n])=>`<label title="${n}"><input type="radio" name="dc" value="${c}" ${c===color?'checked':''} aria-label="${n}"><span style="background:${c}"></span></label>`).join('');
 }
-function render(){const st=stats();renderDial(st);renderTray(st);renderRank(st);renderCal();renderList();$('#samp').classList.toggle('on',S.sample);if($('#bkd').open)$('#bkOut').value=JSON.stringify(S)}
+function render(){const st=stats();renderDial(st);renderTray(st);renderRank(st);renderCal();renderTrend();renderIdle(st);renderList();$('#samp').classList.toggle('on',S.sample);if($('#bkd').open)$('#bkOut').value=JSON.stringify(S)}
 
 function persist(){
  try{localStorage.setItem('watch-log',JSON.stringify(S))}catch(e){}
