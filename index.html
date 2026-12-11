@@ -9,70 +9,149 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="시계 기록">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#4b0f1c">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <style>
-/* VOICE: 조용하고 정밀한 시계 공방의 기록장
-   IDEA: 회전(로테이션) 다이얼 — 컬렉션의 착용 비중이 베젤 링이 된다
-   PICTURE: 버건디 다이얼 위 세그먼트 베젤 + 오늘의 시계 트레이
-   COLOUR/TYPE: 옥스블러드 다이얼 필드, 아이보리, 스틸 / Jost 숫자 + Noto Sans KR
-   LAYOUT: 다이얼·트레이 → 순위 → 12주 캘린더 → 월별 추이 → 오래 안 찬 시계 → 컬렉션 관리 */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#121113);--ink:light-dark(#17161a,#ece8e4);--mute:light-dark(#6b6670,#a39da6);--line:light-dark(#e6e1dc,#2b282d);--card:light-dark(#ffffff,#1a181b);--hero:light-dark(#4b0f1c,#360a14);--hi:#f6efe9;--steel:#c9ced4;--acc:light-dark(#8a1c2b,#e07a88)}
+/* VOICE: iOS 기본 앱처럼 조용하고 단정한 기록장
+   IDEA: 활동 링 — 컬렉션의 착용 비중이 하나의 링이 된다
+   COLOUR/TYPE: 시스템 회색 배경 + 흰 카드, 시스템 블루 한 가지 강조 / 시스템 글꼴(SF · Apple SD 고딕 Neo)
+   LAYOUT: 큰 제목 → 오늘의 시계 카드 → 링 카드 → 순위 → 12주 → 월별 추이 → 오래 안 찬 시계 → 컬렉션 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);
+ --mute:light-dark(#8a8a8e,#8d8d93);--line:light-dark(#e5e5ea,#38383a);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));
+ --acc:light-dark(#007aff,#0a84ff);--warn:light-dark(#ff9500,#ff9f0a);--red:light-dark(#ff3b30,#ff453a);--steel:light-dark(rgba(0,0,0,.14),rgba(255,255,255,.22));
+ --hi:var(--ink);--r:16px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-.num{font-family:Jost,"Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
-.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-h2{font-size:22px;line-height:1.2;margin:0 0 4px;font-weight:700}.sub{color:var(--mute);font-size:14px;margin:0 0 20px}
-button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cursor:pointer}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom);word-break:keep-all}
+.num{font-variant-numeric:tabular-nums}
+.band{padding:28px max(4vw,16px) 0}.wrap{max-width:980px;margin:0 auto}
+section.band:last-of-type{padding-bottom:48px}
+h2{font-size:22px;line-height:1.25;margin:0 0 2px;font-weight:700;letter-spacing:-.02em}.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit;letter-spacing:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
-.upd{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);transform:translateX(-50%);z-index:50;display:none;gap:10px;align-items:center;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 6px 6px 18px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-.upd.on{display:flex}.upd button{min-height:40px;border-radius:999px;border:0;padding:0 14px;font-size:14px}
-#updGo{background:var(--bg);color:var(--ink);font-weight:700}#updX{background:none;color:inherit;opacity:.7;padding:0 10px}
+.card,.rk,.calx,.trx,.idle,.list,form{background:var(--card);border-radius:var(--r)}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--fill);color:var(--acc);font-weight:500}
+.pri{background:var(--acc);color:#fff;font-weight:600}
+.sw{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px var(--steel)}
+.mini{width:36px;height:36px;border-radius:50%;flex:none;position:relative;box-shadow:inset 0 0 0 1px var(--steel),0 0 0 2px var(--card),0 0 0 3px var(--line)}
+.mini::after{content:"";position:absolute;left:50%;top:22%;width:2px;height:30%;background:rgba(200,200,200,.85);transform:translateX(-50%);border-radius:2px}
+
+/* 업데이트 안내 · 토스트 */
+.upd,.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:50;align-items:center;gap:10px;max-width:calc(100% - 32px);background:light-dark(rgba(30,30,32,.92),rgba(58,58,60,.94));color:#fff;border-radius:14px;padding:6px 6px 6px 16px;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.upd{display:none;transform:translateX(-50%)}.upd.on{display:flex}
+.upd button,.toast button{flex:none;white-space:nowrap;min-height:38px;border-radius:10px;border:0;padding:0 14px;font-size:15px;background:none;color:#fff}
+#updGo,#tUndo{color:light-dark(#4da3ff,#64b5ff);font-weight:600}#updX{opacity:.6}
+.toast{display:flex;transform:translate(-50%,160%);visibility:hidden;transition:transform .3s,visibility .3s;z-index:9}
+.toast.on{transform:translate(-50%,0);visibility:visible}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 상단 */
+.hero{padding-top:calc(env(safe-area-inset-top) + 20px)}
+.top{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+.top h1{font-size:34px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.03em}
+#status{font-size:13px;color:var(--mute);cursor:default}#status.warn{color:var(--warn);font-weight:500}
+.samp{display:none;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--card);border-radius:var(--r);padding:12px 16px;margin-bottom:16px;font-size:14px}
+.samp.on{display:flex}.samp button{min-height:36px;border-radius:10px;border:0;background:var(--fill);color:var(--acc);padding:0 12px}
+.hgrid{display:grid;gap:16px;align-items:start}
+@media(min-width:860px){.hgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:859px){.tray{order:-1}}
+.dialbox,.tray{background:var(--card);border-radius:var(--r);padding:20px 16px}
+.dial{position:relative;aspect-ratio:1;width:min(100%,300px);margin:0 auto}.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.ctr{position:absolute;inset:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.big{font-size:52px;line-height:1;font-weight:700;letter-spacing:-.03em}.big small{font-size:.4em;color:var(--mute);font-weight:600;letter-spacing:0}
+.ctr .lb{font-size:13px;color:var(--mute);margin-top:6px}.ctr .tw{font-size:13px;font-weight:600;margin-top:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.per{display:flex;gap:0;margin:20px 0 0;padding:2px;border-radius:9px;background:var(--fill)}
+.per button{flex:1;min-height:34px;padding:0 8px;border-radius:7px;border:0;background:none;font-size:13px;font-weight:500}
+.per button[aria-pressed=true]{background:light-dark(#fff,#636366);box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);font-weight:600}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:14px;font-size:13px;color:var(--mute)}
+.leg span{display:inline-flex;gap:6px;align-items:center}
+.tray h3{margin:0 0 12px;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.dt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.dt button,.dt input{min-height:40px;border-radius:10px;border:0;background:var(--fill);padding:0 12px;font-size:16px}
+.dt #prev,.dt #next{width:40px;padding:0;font-size:22px;line-height:1;color:var(--acc)}.dt #toToday{color:var(--acc);font-weight:500}.dt button:disabled{opacity:.35}
+.dt .wd{font-size:14px;color:var(--mute)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.slot{position:relative;display:flex;gap:12px;align-items:center;text-align:start;min-height:64px;padding:10px 26px 10px 12px;border-radius:14px;border:0;background:var(--fill);transition:background .2s,box-shadow .2s}
+.slot[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 12%,var(--card));box-shadow:inset 0 0 0 2px var(--acc)}
+.slot[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;line-height:1}
+.slot .mini{box-shadow:inset 0 0 0 1px var(--steel)}
+.slot b{display:block;font-weight:600;line-height:1.25;font-size:15px}.slot i{font-style:normal;font-size:12px;color:var(--mute)}
+.empty{color:var(--mute);font-size:15px;margin:0}.empty a{color:var(--acc)}
+
+/* 순위 */
+.alert{background:var(--card);border-radius:var(--r);padding:14px 16px;margin-bottom:12px;font-size:15px;display:none}.alert.on{display:block}
+.alert b{color:var(--warn)}
+.rk{display:grid;gap:0;padding:0 16px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;padding:14px 0;border-bottom:.5px solid var(--line)}
+.rk>.row:last-child,.idle>.ir:last-child{border-bottom:0}
+.row .nm{display:flex;gap:12px;align-items:center}.row .nm .sw,.ir .nm .sw{width:28px;height:28px}
+.row .nm b{font-weight:600;display:block;line-height:1.3}.row .nm i,.ir .nm i{font-style:normal;color:var(--mute);font-size:13px}
+.bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden}.bar>span{display:block;height:100%;border-radius:3px;box-shadow:inset 0 0 0 .5px var(--steel)}
+.bv{font-size:13px;color:var(--mute);margin-top:6px;white-space:nowrap}.mt{font-size:14px;color:var(--mute);white-space:nowrap;text-align:end}.mt b{color:var(--ink);font-weight:500}
+.rh{color:var(--mute);font-size:12px;padding:0 16px 6px}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) auto;gap:10px 12px}.row .bc{grid-column:1/-1;order:3}.row .lw{text-align:end}.row .cpw{grid-column:1/-1;order:4;text-align:start;font-size:13px;margin-top:-6px}.rh{display:none}}
+
+/* 12주 */
+.calx{overflow-x:auto;padding:16px}
+.cal{display:grid;grid-template-rows:repeat(7,24px);grid-auto-flow:column;grid-auto-columns:24px;gap:4px;width:max-content}
+.cal .dl{font-size:11px;color:var(--mute);display:flex;align-items:center}
+.cell{width:24px;height:24px;border-radius:6px;border:0;padding:0;background:var(--fill)}
+.cell.fut{background:transparent;box-shadow:inset 0 0 0 1px var(--line);cursor:default}
+.cell.sel{outline:2px solid var(--acc);outline-offset:1px}.cell.td{box-shadow:inset 0 0 0 2px var(--ink)}
+.calnote{font-size:13px;color:var(--mute);margin:8px 4px 0}
+
+/* 월별 추이 */
+.trx{overflow-x:auto;padding:12px 12px 12px 0;-webkit-overflow-scrolling:touch}
+.tr{border-collapse:separate;border-spacing:4px;font-size:13px}
+.tr th,.tr td{padding:0;text-align:center;font-weight:400}
+.tr thead th{color:var(--mute);font-size:12px;height:22px;white-space:nowrap;vertical-align:bottom}.tr thead .yr{display:block;font-size:10px;line-height:1.1;color:var(--ink);font-weight:600}
+.tr .w{position:sticky;left:0;z-index:1;background:var(--card);text-align:start;padding:0 8px 0 12px;max-width:140px;min-width:108px;box-shadow:4px 0 0 var(--card),-4px 0 0 var(--card)}
+.tr .w span{display:flex;gap:8px;align-items:center}.tr .w b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr .c{width:34px;min-width:34px;height:30px;border-radius:7px;background:var(--fill);color:var(--ink)}
+.tr .c.z{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:transparent}
+.tr .c.hi{color:#fff}.tr .c.cur{outline:1px dashed var(--mute);outline-offset:1px}
+.tr .s{color:var(--mute);padding-left:6px;white-space:nowrap;text-align:end}.tr .s b{color:var(--ink);font-weight:600}
+.tr tfoot td{color:var(--mute);font-size:12px;height:22px}.tr tfoot .w{color:var(--mute)}
+.trkey{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin:8px 4px 0;flex-wrap:wrap}.trkey i{width:14px;height:14px;border-radius:4px;display:inline-block}
+
+/* 오래 안 찬 시계 */
+.idle{display:grid;gap:0;padding:0 16px}
+.ir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:14px 0;border-bottom:.5px solid var(--line)}
+.ir .nm{display:flex;gap:12px;align-items:center}.ir b{font-weight:600;display:block;line-height:1.3}
+.ir .d{text-align:end;white-space:nowrap}.ir .d b{font-size:22px;line-height:1.1;font-weight:700;letter-spacing:-.02em}.ir .d small{color:var(--mute);font-size:12px;display:block}
+.ir.long .d b{color:var(--warn)}
+.ir .bar{grid-column:1/-1;height:4px}.ir .bar>span{background:var(--warn);box-shadow:none}
+.idlenote{font-size:15px;color:var(--mute);margin:0;padding:14px 0}
+
+/* 컬렉션 */
+.cg{display:grid;gap:16px}@media(min-width:860px){.cg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+form{display:grid;gap:14px;padding:16px}
+label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+input[type=text],input[type=number],textarea{min-height:44px;border-radius:10px;border:0;background:var(--fill);padding:8px 12px;width:100%;color:var(--ink)}
+input::placeholder,textarea::placeholder{color:var(--mute)}
+.cols{display:flex;flex-wrap:wrap;gap:10px}
+.cols label{display:block}.cols input{position:absolute;opacity:0;pointer-events:none}
+.cols span{display:block;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--steel);cursor:pointer}
+.cols input:checked+span{box-shadow:inset 0 0 0 1px var(--steel),0 0 0 2px var(--card),0 0 0 4px var(--acc)}.cols input:focus-visible+span{outline:2px solid var(--acc);outline-offset:4px}
+.fa{display:flex;gap:8px;flex-wrap:wrap}
+.list{display:grid;gap:0;align-content:start;padding:0 16px}
+.it{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:.5px solid var(--line)}.it:last-child{border-bottom:0}
+.it .mini{width:32px;height:32px;box-shadow:inset 0 0 0 1px var(--steel)}.it .tx{flex:1}.it b{font-weight:600;display:block}.it i{font-style:normal;color:var(--mute);font-size:13px}
+.it button{min-height:36px;padding:0 10px;border-radius:8px;border:0;background:none;font-size:15px;color:var(--acc)}
+.it .del{color:var(--red)}
+.list>.sub{margin:0;padding:14px 0}
+details{margin-top:16px;background:var(--card);border-radius:var(--r);padding:0 16px}
+summary{cursor:pointer;min-height:50px;display:flex;align-items:center;font-weight:600}
+details textarea{min-height:120px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px}
+.bk{display:grid;gap:12px;padding-bottom:16px}.bk p{margin:0;font-size:14px;color:var(--mute)}
 </style>
 </head>
 <body>
 <div class="upd" id="upd" role="status" aria-live="polite"><span>새 버전이 있어요</span><button type="button" id="updGo">새로고침</button><button type="button" id="updX" aria-label="닫기">✕</button></div>
 
-<style>
-.hero{background:var(--hero);color:var(--hi);padding-top:calc(env(safe-area-inset-top) + clamp(20px,4vw,56px))}
-html{background:var(--bg)}body{padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
-#status{cursor:default}#status.warn{opacity:1;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px}
-.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;margin-bottom:22px}
-.top h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
-#status{font-size:13px;opacity:.75}
-.samp{display:none;flex-wrap:wrap;gap:8px 14px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;margin-bottom:22px;font-size:14px}
-.samp.on{display:flex}.samp button{min-height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:none;color:var(--hi);padding:0 14px}
-.hgrid{display:grid;gap:clamp(24px,4vw,56px);align-items:center}
-@media(min-width:860px){.hgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-@media(max-width:859px){.tray{order:-1}.dialbox{width:min(100%,360px)}}
-.dialbox{width:min(100%,440px);margin:0 auto}
-.dial{position:relative;aspect-ratio:1}.dial svg{position:absolute;inset:0;width:100%;height:100%}
-.ctr{position:absolute;inset:24%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.big{font-size:clamp(40px,7vw,60px);line-height:1;font-weight:500}.big small{font-size:.42em;opacity:.7}
-.ctr .lb{font-size:13px;opacity:.8;margin-top:6px}.ctr .tw{font-size:14px;margin-top:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.per{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-.per button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:none;color:var(--hi);font-size:14px}
-.per button[aria-pressed=true]{background:var(--hi);color:var(--hero);border-color:var(--hi);font-weight:700}
-.leg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:14px;font-size:13px}
-.leg span{display:inline-flex;gap:6px;align-items:center}.sw{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(127,127,127,.45)}
-.tray h3{margin:0 0 10px;font-size:18px}
-.dt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
-.dt button,.dt input{min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:var(--hi);padding:0 12px}
-.dt input{color-scheme:dark}.dt .wd{font-size:14px;opacity:.8}
-.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.slot{display:flex;gap:12px;align-items:center;text-align:start;min-height:64px;padding:10px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:var(--hi);transition:background .2s,transform .2s}
-.slot:hover{background:rgba(255,255,255,.1)}
-.slot[aria-pressed=true]{background:var(--hi);color:#2a0810;border-color:var(--hi);transform:translateY(-2px)}
-.mini{width:34px;height:34px;border-radius:50%;flex:none;position:relative;box-shadow:0 0 0 3px rgba(201,206,212,.9),0 2px 6px rgba(0,0,0,.35)}
-.mini::after{content:"";position:absolute;left:50%;top:22%;width:2px;height:30%;background:rgba(200,200,200,.85);transform:translateX(-50%);border-radius:2px}
-.slot b{display:block;font-weight:500;line-height:1.25}.slot i{font-style:normal;font-size:12px;opacity:.7}
-.empty{opacity:.8;font-size:15px}.empty a{color:var(--hi)}
-</style>
 <header class="band hero">
  <div class="wrap">
   <div class="top"><h1>시계 착용 기록</h1><span id="status">불러오는 중…</span></div>
@@ -96,18 +175,6 @@ html{background:var(--bg)}body{padding-bottom:env(safe-area-inset-bottom);-webki
  </div>
 </header>
 
-<style>
-.alert{border:1px solid var(--line);border-left:0;background:var(--card);border-radius:14px;padding:12px 16px;margin-bottom:18px;font-size:15px;display:none}.alert.on{display:block}
-.alert b{color:var(--acc)}
-.rk{display:grid;gap:0;border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-.row .nm{display:flex;gap:10px;align-items:center}.row .nm .sw{width:16px;height:16px}
-.row .nm b{font-weight:500;display:block;line-height:1.3}.row .nm i{font-style:normal;color:var(--mute);font-size:13px}
-.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar>span{display:block;height:100%;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
-.bv{font-size:14px;margin-top:4px;white-space:nowrap}.mt{font-size:14px;color:var(--mute);white-space:nowrap;text-align:end}.mt b{color:var(--ink);font-weight:500}
-.rh{color:var(--mute);font-size:13px;padding:8px 0}
-@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.row .bc{grid-column:1/-1;order:3}.row .lw{text-align:end}.row .cpw{grid-column:1/-1;order:4;text-align:start}.rh{display:none}}
-</style>
 <section class="band"><div class="wrap">
  <h2>로테이션 순위</h2><p class="sub" id="rkSub"></p>
  <div class="alert" id="dorm"></div>
@@ -115,78 +182,24 @@ html{background:var(--bg)}body{padding-bottom:env(safe-area-inset-bottom);-webki
  <div class="rk" id="rk"></div>
 </div></section>
 
-<style>
-.calx{overflow-x:auto;padding-bottom:6px}
-.cal{display:grid;grid-template-rows:repeat(7,26px);grid-auto-flow:column;grid-auto-columns:26px;gap:4px;width:max-content}
-.cal .dl{font-size:11px;color:var(--mute);display:flex;align-items:center}
-.cell{width:26px;height:26px;border-radius:7px;border:0;padding:0;background:var(--line)}
-.cell.fut{background:transparent;box-shadow:inset 0 0 0 1px var(--line);cursor:default}
-.cell.sel{outline:2px solid var(--acc);outline-offset:1px}.cell.td{box-shadow:inset 0 0 0 2px var(--ink)}
-.calnote{font-size:13px;color:var(--mute);margin-top:10px}
-</style>
-<section class="band" style="padding-top:0"><div class="wrap">
+<section class="band"><div class="wrap">
  <h2>최근 12주</h2><p class="sub" id="calSub">칸을 누르면 그날 기록을 고칠 수 있어요.</p>
  <div class="calx"><div class="cal" id="cal"></div></div>
  <p class="calnote">두 개를 찬 날은 대각선으로 나눠 보여요. 회색은 기록이 없는 날이에요.</p>
 </div></section>
 
-<style>
-.trx{overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
-.tr{border-collapse:separate;border-spacing:4px;font-size:13px;margin:0 -4px}
-.tr th,.tr td{padding:0;text-align:center;font-weight:400}
-.tr thead th{color:var(--mute);font-size:12px;height:22px;white-space:nowrap}
-.tr thead th{vertical-align:bottom}.tr thead .yr{display:block;font-size:10px;line-height:1.1;color:var(--ink);font-weight:500}
-.tr .w{position:sticky;left:0;z-index:1;background:var(--bg);text-align:start;padding-right:8px;max-width:128px;min-width:96px;box-shadow:4px 0 0 var(--bg)}
-.tr .w span{display:flex;gap:8px;align-items:center}.tr .w b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tr .c{width:34px;min-width:34px;height:30px;border-radius:7px;background:var(--line);color:var(--ink)}
-.tr .c.z{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:transparent}
-.tr .c.hi{color:#fff}.tr .c.cur{outline:1px dashed var(--mute);outline-offset:1px}
-.tr .s{color:var(--mute);padding-left:6px;white-space:nowrap;text-align:end}.tr .s b{color:var(--ink);font-weight:500}
-.tr tfoot td{color:var(--mute);font-size:12px;height:22px}.tr tfoot .w{color:var(--mute)}
-.trkey{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin-top:10px;flex-wrap:wrap}.trkey i{width:16px;height:16px;border-radius:4px;display:inline-block}
-.idle{display:grid;gap:0;border-top:1px solid var(--line)}
-.ir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.ir .nm{display:flex;gap:10px;align-items:center}.ir .nm .sw{width:16px;height:16px}
-.ir b{font-weight:500;display:block;line-height:1.3}.ir .nm i{font-style:normal;color:var(--mute);font-size:13px}
-.ir .d{text-align:end;white-space:nowrap}.ir .d b{font-size:20px;line-height:1.1}.ir .d small{color:var(--mute);font-size:13px;display:block}
-.ir.long .d b{color:var(--acc)}
-.ir .bar{grid-column:1/-1;height:6px}.ir .bar>span{background:var(--acc);opacity:.55;box-shadow:none}
-.idlenote{font-size:14px;color:var(--mute);margin:0}
-</style>
-<section class="band" style="padding-top:0"><div class="wrap">
+<section class="band"><div class="wrap">
  <h2>월별 착용 추이</h2><p class="sub" id="trSub"></p>
  <div class="trx" id="trx"><table class="tr num" id="tr"></table></div>
- <div class="trkey" aria-hidden="true">적음 <i style="background:color-mix(in srgb,var(--acc) 18%,var(--line))"></i><i style="background:color-mix(in srgb,var(--acc) 50%,var(--line))"></i><i style="background:var(--acc)"></i> 많음 · 숫자는 그 달에 찬 날 수</div>
+ <div class="trkey" aria-hidden="true">적음 <i style="background:color-mix(in srgb,var(--acc) 18%,var(--card))"></i><i style="background:color-mix(in srgb,var(--acc) 50%,var(--card))"></i><i style="background:var(--acc)"></i> 많음 · 숫자는 그 달에 찬 날 수</div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
+<section class="band"><div class="wrap">
  <h2>오래 안 찬 시계</h2><p class="sub" id="idSub"></p>
  <div class="idle" id="idle"></div>
 </div></section>
 
-<style>
-.cg{display:grid;gap:clamp(20px,3vw,40px)}@media(min-width:860px){.cg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-form{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
-label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
-input[type=text],input[type=number],textarea{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 12px;width:100%}
-.cols{display:flex;flex-wrap:wrap;gap:8px}
-.cols label{display:block}.cols input{position:absolute;opacity:0;pointer-events:none}
-.cols span{display:block;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(127,127,127,.5);cursor:pointer}
-.cols input:checked+span{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--acc)}.cols input:focus-visible+span{outline:2px solid var(--acc);outline-offset:4px}
-.fa{display:flex;gap:8px;flex-wrap:wrap}.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
-.dark-txt{color:var(--bg)}
-.list{display:grid;gap:8px;align-content:start}
-.it{display:flex;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.it .mini{width:30px;height:30px;box-shadow:0 0 0 2px var(--steel)}.it .tx{flex:1}.it b{font-weight:500;display:block}.it i{font-style:normal;color:var(--mute);font-size:13px}
-.it button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;font-size:14px}
-.it .del{color:var(--acc)}
-details{margin-top:28px;border-top:1px solid var(--line);padding-top:16px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
-details textarea{min-height:120px;font-family:ui-monospace,monospace;font-size:13px}
-.bk{display:grid;gap:12px;margin-top:10px}.bk p{margin:0;font-size:14px;color:var(--mute)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 18px;display:flex;gap:10px;align-items:center;font-size:14px;transition:transform .25s;z-index:9;max-width:calc(100vw - 32px)}
-.toast.on{transform:translate(-50%,0)}.toast button{flex:none;white-space:nowrap;min-height:36px;border-radius:999px;border:0;background:var(--bg);color:var(--ink);padding:0 14px;font-weight:700}
-</style>
-<section class="band" style="padding-top:0" id="coll"><div class="wrap">
+<section class="band" id="coll"><div class="wrap">
  <h2>컬렉션</h2><p class="sub">시계를 추가·수정하면 위 트레이와 통계에 바로 반영돼요. 구입가를 넣으면 착용 1회당 비용이 계산돼요.</p>
  <div class="cg">
   <form id="f" autocomplete="off">
@@ -201,7 +214,7 @@ details textarea{min-height:120px;font-family:ui-monospace,monospace;font-size:1
  <details id="bkd"><summary>백업 · 불러오기</summary>
   <div class="bk">
    <p>기록은 이 휴대폰 안에만 저장돼요. 가끔 파일로 저장해 두면(아이클라우드 드라이브나 카카오톡 나에게 보내기 등) 휴대폰을 바꿔도 되살릴 수 있어요.</p>
-   <div class="fa"><button class="btn pri" type="button" id="bkFile">백업 파일 저장·공유</button><label class="btn" style="display:inline-flex;align-items:center;color:inherit;font-size:16px;cursor:pointer">백업 파일 불러오기<input type="file" id="bkPick" accept=".json,application/json,text/plain" hidden></label></div>
+   <div class="fa"><button class="btn pri" type="button" id="bkFile">백업 파일 저장·공유</button><label class="btn" style="display:inline-flex;align-items:center;font-size:16px;cursor:pointer">백업 파일 불러오기<input type="file" id="bkPick" accept=".json,application/json,text/plain" hidden></label></div>
    <p id="bkInfo"></p>
    <p>텍스트로 옮길 수도 있어요. 예전 Claude 페이지에서 쓰던 기록은 거기서 '복사'한 텍스트를 아래 칸에 붙여 넣으면 옮겨져요.</p>
    <textarea id="bkOut" readonly aria-label="백업 데이터"></textarea>
@@ -235,7 +248,7 @@ function mine(){
 }
 const seed=v=>!v.seeded&&(v.sample||(!v.watches.length&&!Object.keys(v.logs).length))?mine():v;
 function sample(){
- const w=[{id:'s1',name:'다이버',note:'블랙 · 스틸 브레이슬릿',color:'#16181b',price:1150},{id:'s2',name:'GMT',note:'블루 · 주빌리',color:'#1f3f7a',price:1580},{id:'s3',name:'크로노그래프',note:'실버 · 가죽',color:'#a9b0b8',price:1890},{id:'s4',name:'드레스',note:'화이트 · 악어가죽',color:'#f3f1ea',price:620},{id:'s5',name:'필드',note:'그린 · 나토',color:'#1f5a43',price:480}];
+ const w=[{id:'s1',name:'서브마리너',note:'블랙 · 오이스터',color:'#16181b',price:1150},{id:'s2',name:'씨마스터 300M',note:'블루 · 스틸',color:'#1f3f7a',price:780},{id:'s3',name:'스피드마스터',note:'실버 · 가죽',color:'#a9b0b8',price:990},{id:'s4',name:'칼라트라바',note:'화이트 · 악어가죽',color:'#f3f1ea',price:3200},{id:'s5',name:'카키 필드',note:'그린 · 나토',color:'#1f5a43',price:80}];
  const wt=[5,3.2,2,1.2,1.4];let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
  const logs={},t=today();
  for(let i=0;i<80;i++){const k=add(t,-i);if(r()>.86)continue;
@@ -269,14 +282,10 @@ function stats(){
 }
 
 function renderDial(st){
- const R=150,C=2*Math.PI*R,gap=st.rows.filter(r=>r.n).length>1?3:0;let off=0,h='';
- h+=`<circle cx="200" cy="200" r="194" fill="rgba(0,0,0,.18)"/><circle cx="200" cy="200" r="186" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1"/>`;
- for(let i=0;i<60;i++){const a=i*6*Math.PI/180,hr=i%5===0,r1=hr?168:174,r2=182;
-  h+=`<line x1="${200+r1*Math.sin(a)}" y1="${200-r1*Math.cos(a)}" x2="${200+r2*Math.sin(a)}" y2="${200-r2*Math.cos(a)}" stroke="${hr?'#c9ced4':'rgba(201,206,212,.45)'}" stroke-width="${hr?3:1}" stroke-linecap="round"/>`}
- h+=`<circle cx="200" cy="200" r="${R}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="28"/>`;
+ const R=170,W=36,C=2*Math.PI*R,gap=st.rows.filter(r=>r.n).length>1?4:0;let off=0,h='';
+ h+=`<circle cx="200" cy="200" r="${R}" fill="none" style="stroke:var(--fill)" stroke-width="${W}"/>`;
  if(st.tot)for(const r of st.rows){if(!r.n)continue;const len=r.n/st.tot*C;
-  h+=`<circle cx="200" cy="200" r="${R}" fill="none" stroke="${okColor(r.w.color)}" stroke-width="28" stroke-dasharray="${Math.max(len-gap,1)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 200 200)"/>`;off+=len}
- h+=`<circle cx="200" cy="200" r="${R-14}" fill="none" stroke="rgba(255,255,255,.12)"/><circle cx="200" cy="200" r="${R+14}" fill="none" stroke="rgba(0,0,0,.25)"/>`;
+  h+=`<circle cx="200" cy="200" r="${R}" fill="none" stroke="${okColor(r.w.color)}" stroke-width="${W}" stroke-dasharray="${Math.max(len-gap,1)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 200 200)"/>`;off+=len}
  $('#ring').innerHTML=h;
  $('#cBig').innerHTML=`${st.worn}<small>/${st.days}</small>`;
  $('#cLb').textContent=st.worn?'일 동안 시계를 찼어요':'이 기간엔 기록이 없어요';
@@ -333,7 +342,7 @@ function renderTrend(){
  for(const r of rows){
   h+=`<tr><th class="w" scope="row"><span><i class="sw" style="background:${okColor(r.w.color)}"></i><b>${esc(r.w.name)}</b></span></th>`;
   r.v.forEach((v,i)=>{const p=Math.round(18+82*v/mx),lbl=`${r.w.name} · ${ms[i].slice(0,4)}년 ${+ms[i].slice(5)}월: ${v}일`;
-   h+=`<td class="c${v?'':' z'}${v&&p>55?' hi':''}${i===11?' cur':''}" ${v?`style="background:color-mix(in srgb,var(--acc) ${p}%,var(--line))"`:''} title="${esc(lbl)}" aria-label="${esc(lbl)}">${v||''}</td>`});
+   h+=`<td class="c${v?'':' z'}${v&&p>55?' hi':''}${i===11?' cur':''}" ${v?`style="background:color-mix(in srgb,var(--acc) ${p}%,var(--card))"`:''} title="${esc(lbl)}" aria-label="${esc(lbl)}">${v||''}</td>`});
   h+=`<td class="s"><b>${r.n}</b>일</td></tr>`}
  h+=`</tbody><tfoot><tr><td class="w">착용한 날</td>${days.map(d=>`<td>${d||'·'}</td>`).join('')}<td class="s">${days.reduce((a,b)=>a+b,0)}일</td></tr></tfoot>`;
  $('#tr').innerHTML=h;
