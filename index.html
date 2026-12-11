@@ -231,8 +231,7 @@ const fmtD=k=>{const d=parse(k);return (d.getMonth()+1)+'월 '+d.getDate()+'일'
 const ago=n=>n===0?'오늘':n===1?'어제':n+'일 전';
 
 function mine(){
- const w=[['스프라이트','롤렉스 GMT-마스터 II','#1f5a43'],['데이토나','롤렉스','#f3f1ea'],['OP41 베이지','롤렉스 오이스터 퍼페추얼','#d8c7a8'],['아쿠아테라 41','오메가 · 2019년','#1f3f7a'],['빅아이 블랙','론진','#16181b'],['머피 38','해밀턴','#33373d'],['AQ4100-57B','더 시티즌','#a9b0b8'],['AT8040 검판','시티즌','#0b0c0e'],['리베르소 클래식','예거 르쿨트르 · 모노페이스 미디움 씬 스몰세컨즈','#c9c6bd'],['SSB479','세이코','#2b6f8a']];
- return{watches:w.map(([name,note,color],i)=>({id:'m'+(i+1),name,note,color,price:0})),logs:{},sample:false,seeded:2,updated:0};
+ return{watches:[],logs:{},sample:false,seeded:2,updated:0};
 }
 const seed=v=>!v.seeded&&(v.sample||(!v.watches.length&&!Object.keys(v.logs).length))?mine():v;
 function sample(){
